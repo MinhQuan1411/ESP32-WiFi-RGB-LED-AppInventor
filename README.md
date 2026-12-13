@@ -7,6 +7,15 @@
 
 ---
 
+## 👥 Sinh viên thực hiện
+
+| STT | Họ và tên |
+|:-:|---|
+| 1 | Lại Đỗ Minh Quân |
+| 2 | Nguyễn Vũ Thanh |
+| 3 | Hồ Ấn Triệu |
+| 4 | Nguyễn Thị Thủy Tiên |
+
 ## 1. Kiến trúc
 
 ```
@@ -71,5 +80,21 @@ App tự chèn số 0 ở đầu: giá trị nhỏ hơn 10 thì thêm "00", nh�
 - Hỗ trợ LED anode chung (đảo giá trị `255 - v`), hiệu chỉnh **gamma** cho màu tự nhiên hơn, thêm hiệu ứng (fade, rainbow), lưu màu cuối vào `Preferences`.
 - Thêm xác thực (token), trả JSON trạng thái, và chuyển sang API `ledcAttach` của core 3.x.
 
+## 🔐 Lỗ hổng còn tồn tại & hướng khắc phục (dành cho người tải về sử dụng)
+
+> Đánh giá tĩnh mã nguồn ngày 13/12/2026. Dự án phục vụ **học tập**, chưa được kiểm thử bảo mật để dùng trong môi trường thật. Nếu tải về sử dụng, hãy đọc bảng dưới và khắc phục các mục 🔴 trước khi triển khai.
+
+| # | Lỗ hổng | Vị trí | Mức | Rủi ro | Cách khắc phục |
+|:-:|---|---|:-:|---|---|
+| 1 | Web server điều khiển LED không xác thực | `esp32_rgb/esp32_rgb.ino` (`GET /led/RRRGGGBBB`) | 🟠 Trung bình | Ai cùng mạng Wi-Fi đều đổi được màu LED; App Inventor gửi lệnh qua HTTP thường | Thêm token trong query/header và kiểm tra trên ESP32; chỉ dùng trong mạng tin cậy |
+| 2 | Không có timeout cho client, `header` tăng không giới hạn | `esp32_rgb.ino` (`while (client.connected())`, `header += c`) | 🟠 Trung bình | Một kết nối mở mà không gửi dòng trống sẽ giữ vòng `loop()` mãi; request dài làm cạn RAM → ESP32 treo/khởi động lại | Thêm timeout (ví dụ 2 s) cho mỗi client, giới hạn độ dài `header`, hoặc dùng `WebServer.h` |
+| 3 | Giá trị màu cắt chuỗi theo vị trí cố định, không kiểm tra | `esp32_rgb.ino` (`substring(9,12)`…`toInt()`) | 🟡 Thấp | URL sai định dạng cho ra màu sai thay vì báo lỗi | Kiểm tra đủ 9 chữ số và `constrain(0, 255)` trước khi `ledcWrite` |
+| 4 | SSID/mật khẩu Wi-Fi viết trực tiếp trong code | `esp32_rgb.ino` (`ssid`, `password`) | 🟡 Thấp | Dễ vô tình commit mật khẩu Wi-Fi thật lên GitHub | Giữ chỗ giữ chỗ trong repo, điền mật khẩu thật ở bản cục bộ; hoặc dùng WiFiManager |
+
+### ✅ Checklist trước khi chạy
+
+- [ ] Điền Wi-Fi thật ở bản cục bộ, không commit.
+- [ ] Chỉ dùng trong mạng gia đình/phòng lab tin cậy.
+
 ---
-*Dự án gốc: Lucca Rodrigues (Lucca's Lab). Phân tích và đánh giá: Lại Đỗ Minh Quân.*
+*Dự án gốc: Lucca Rodrigues (Lucca's Lab). Thử nghiệm, phân tích và đánh giá: nhóm sinh viên (xem mục Sinh viên thực hiện).*
