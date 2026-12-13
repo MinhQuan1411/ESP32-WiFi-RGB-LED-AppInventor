@@ -9,24 +9,43 @@
 
 ## 👥 Sinh viên thực hiện
 
-| STT | Họ và tên |
-|:-:|---|
-| 1 | Lại Đỗ Minh Quân |
-| 2 | Nguyễn Vũ Thanh |
-| 3 | Hồ Ấn Triệu |
-| 4 | Nguyễn Thị Thủy Tiên |
+| STT | Họ và tên | GitHub |
+|:-:|---|---|
+| 1 | Lại Đỗ Minh Quân | [@MinhQuan1411](https://github.com/MinhQuan1411) |
+| 2 | Nguyễn Vũ Thanh | [@JustStarbon112](https://github.com/JustStarbon112) |
+| 3 | Hồ Ấn Triệu | [@HoAnTrieu](https://github.com/HoAnTrieu) |
+| 4 | Nguyễn Thị Thủy Tiên | [@ohgum998-max](https://github.com/ohgum998-max) |
 
 ## 1. Kiến trúc
 
+```mermaid
+flowchart LR
+    subgraph APP["📱 Android – MIT App Inventor"]
+        SL["🎚️ Slider R · G · B<br/>0–255"] --> PAD["Chèn 0 cho đủ 3 chữ số"] --> BTN["🔘 Button → Web1.Url<br/>http://IP-ESP32/led/RRRGGGBBB"]
+    end
+    subgraph ESP["🎛️ ESP32 · Wi-Fi STA · WiFiServer :80"]
+        RQ["Đọc request<br/>tìm 'GET /led/'"] --> PARSE["R = ký tự 9–11<br/>G = 12–14 · B = 15–17"] --> PWM["ledcWrite kênh 0/1/2<br/>5 kHz · 8 bit"]
+    end
+    LED["🌈 LED RGB<br/>GPIO16 R · GPIO18 G · GPIO21 B"]
+    BTN -->|"HTTP GET"| RQ
+    PWM --> LED
+    RQ -.->|"trang HTML"| BTN
+
+    classDef input fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef ctrl fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef comm fill:#FFF8E1,stroke:#F9A825,stroke-width:2px,color:#E65100
+    classDef proc fill:#EDE7F6,stroke:#5E35B1,stroke-width:2px,color:#311B92
+    classDef store fill:#E0F7FA,stroke:#00ACC1,stroke-width:2px,color:#006064
+    classDef out fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    class SL,PAD,BTN input
+    class RQ comm
+    class PARSE,PWM ctrl
+    class LED out
+    style APP fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
+    style ESP fill:#F8FAFC,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:5 3,color:#334155
 ```
- Điện thoại Android (App Inventor)                 ESP32 (Wi-Fi STA, WiFiServer :80)
- ┌──────────────────────────────────┐   HTTP GET   ┌──────────────────────────────────────────┐
- │ Slider R, G, B (0–255)           │ ───────────► │ Đọc request → tìm "GET /led/"            │
- │ Chèn 0 cho đủ 3 chữ số           │  /led/RRRGGGBBB│ R = ký tự 9–11, G = 12–14, B = 15–17     │
- │ Button → Web1.Url =              │              │ ledcWrite(kênh 0/1/2, giá trị) – 5 kHz,  │
- │ http://192.168.1.114/led/…       │ ◄─────────── │ 8 bit → GPIO16 (R), 18 (G), 21 (B)       │
- └──────────────────────────────────┘  trang HTML  └──────────────────────────────────────────┘
-```
+
+<sub>🟦 Đầu vào / cảm biến · 🟩 Vi điều khiển / bộ điều khiển · 🟨 Truyền thông · 🟪 Xử lý / AI · 🩵 Lưu trữ / Cloud · 🟥 Đầu ra / cơ cấu chấp hành</sub>
 
 **Giao thức:** `GET /led/RRRGGGBBB`, mỗi kênh đúng 3 chữ số. Ví dụ `/led/255000128` cho màu hồng tím.
 App tự chèn số 0 ở đầu: giá trị nhỏ hơn 10 thì thêm "00", nhỏ hơn 100 thì thêm "0".
